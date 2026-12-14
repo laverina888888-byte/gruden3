@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>Злови свою зірку в грудневій метушні</title>
+  <meta name="claude:search" content="Інтерактивна гра-передбачення на зимовому нічному небі: потрібно торкнутися трьох золотих зірок із десяти. Далі відкривається послання грудневого неба та окрема сторінка з підказкою, де захований ресурс до свят. Темно-синє небо, сніг, ялинки, золоті іскри." />
+
+  <!-- Підключення Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+
+  <!-- Естетичні шрифти з підтримкою кирилиці -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Manrope:wght@300;400;500;600&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --sky-top: #0b162c;
+      --sky-mid: #162b4d;
+      --sky-low: #24436e;
+      --gold-main: #f6d37b;
+      --gold-bright: #fff2c2;
+      --gold-deep: #c99438;
+      --text-light: #f5f7fc;
+      --text-soft: #c7d5eb;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Manrope', sans-serif;
+      color: var(--text-light);
+      height: 100vh;
+      height: 100dvh;
+      min-height: 100vh;
+      min-height: 100dvh;
+      background: radial-gradient(ellipse at 50% 15%, #24436e 0%, #152949 48%, #0a1428 100%);
+      overflow: hidden;
+      position: relative;
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    /* Запасна висота для старіших iPhone, які не знають dvh */
+    #sky-ui { height: 100vh; height: 100dvh; }
+
+    h1, h2, h3, .font-serif-display {
+      font-family: 'Cormorant Garamond', serif;
+    }
+
+    /* Акварельні плями неба */
+    .watercolor-wash {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background:
+        radial-gradient(circle at 18% 22%, rgba(79, 132, 196, 0.28) 0%, transparent 46%),
+        radial-gradient(circle at 82% 18%, rgba(44, 88, 148, 0.35) 0%, transparent 50%),
+        radial-gradient(circle at 50% 52%, rgba(112, 162, 219, 0.16) 0%, transparent 58%),
+        radial-gradient(circle at 25% 75%, rgba(20, 42, 78, 0.5) 0%, transparent 55%);
+      filter: blur(8px);
+    }
+
+    /* Інтерактивне полотно для сніжинок, 10 зірок та іскор */
+    #sky-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 3;
+      touch-action: manipulation;
+      cursor: pointer;
+    }
+
+    /* Зимовий пейзаж на дні екрана (плитки заповнюють усю ширину) */
+    .winter-landscape {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: clamp(135px, 22vh, 300px);
+      height: clamp(135px, 22dvh, 300px);
+      display: flex;
+      justify-content: center;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .landscape-tile {
+      height: 100%;
+      width: auto;
+      aspect-ratio: 510 / 220;
+      flex: 0 0 auto;
+      display: block;
+    }
+
+    .landscape-tile:nth-child(even) {
+      transform: scaleX(-1);
+    }
+
+    /* Скляна акварельна картка передбачення */
+    .glass-card {
+      background: linear-gradient(160deg, rgba(20, 38, 68, 0.88) 0%, rgba(12, 23, 44, 0.94) 100%);
+      border: 1px solid rgba(246, 211, 123, 0.35);
+      box-shadow: 0 20px 50px rgba(4, 10, 22, 0.7), inset 0 0 32px rgba(246, 211, 123, 0.08);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+    }
+
+    /* Золота акцентна кнопка */
+    .btn-gold {
+      background: linear-gradient(135deg, #f7d98c 0%, #dfb056 100%);
+      color: #131e33;
+      box-shadow: 0 10px 26px -4px rgba(246, 211, 123, 0.42);
+      transition: transform 0.25s ease, box-shadow 0.25s ease, filter 0.25s ease;
+    }
+
+    .btn-gold:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.05);
+      box-shadow: 0 14px 30px -4px rgba(246, 211, 123, 0.55);
+    }
+
+    .btn-gold:active {
+      transform: scale(0.98);
+    }
+
+    @keyframes pulseHint {
+      0%, 100% { opacity: 0.78; transform: translateY(0); }
+      50% { opacity: 1; transform: translateY(-3px); }
+    }
+
+    @keyframes revealCard {
+      0% { opacity: 0; transform: scale(0.92) translateY(20px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .animate-pulse-hint {
+      animation: pulseHint 2.8s ease-in-out infinite;
+    }
+
+    .animate-reveal-card {
+      animation: revealCard 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-amber-200/30">
+
+  <!-- Акварельна текстура неба -->
+  <div class="watercolor-wash"></div>
+
+  <!-- Акварельний півмісяць на небі -->
+  <div class="fixed top-3 right-3 sm:top-8 sm:right-12 pointer-events-none z-[1] opacity-90" aria-hidden="true">
+    <svg class="w-12 h-12 sm:w-20 sm:h-20 overflow-visible" viewBox="0 0 120 120">
+      <defs>
+        <radialGradient id="moonGlow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#fff4c4" stop-opacity="0.48" />
+          <stop offset="60%" stop-color="#f6d37b" stop-opacity="0.14" />
+          <stop offset="100%" stop-color="#f6d37b" stop-opacity="0" />
+        </radialGradient>
+        <linearGradient id="moonBody" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#fff9df" />
+          <stop offset="55%" stop-color="#f7da8c" />
+          <stop offset="100%" stop-color="#d8a346" />
+        </linearGradient>
+      </defs>
+      <circle cx="60" cy="60" r="56" fill="url(#moonGlow)" />
+      <path d="M68 24 C45 27, 30 47, 33 70 C36 92, 56 107, 79 104 C61 99, 49 83, 49 64 C49 44, 61 29, 68 24 Z"
+            fill="url(#moonBody)" />
+    </svg>
+  </div>
+
+  <!-- Спільні градієнти та ялинка для пейзажу -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <linearGradient id="snowBack" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#bfd4eb" stop-opacity="0.78" />
+        <stop offset="100%" stop-color="#8aa8cc" stop-opacity="0.92" />
+      </linearGradient>
+      <linearGradient id="snowFront" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#eef5fc" stop-opacity="0.96" />
+        <stop offset="100%" stop-color="#cadbee" stop-opacity="1" />
+      </linearGradient>
+      <linearGradient id="pineDeep" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#224f45" />
+        <stop offset="100%" stop-color="#0f2923" />
+      </linearGradient>
+      <linearGradient id="pineMid" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#31695b" />
+        <stop offset="100%" stop-color="#173b33" />
+      </linearGradient>
+      <linearGradient id="pineLight" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#458272" />
+        <stop offset="100%" stop-color="#214d43" />
+      </linearGradient>
+
+      <!-- Шаблон пишної багатоярусної ялинки зі снігом на гілках -->
+      <g id="lush-pine">
+        <path d="M70 112 C42 138, 16 164, 4 192 C48 202, 92 202, 136 192 C124 164, 98 138, 70 112 Z" fill="url(#pineDeep)" />
+        <path d="M70 78 C46 102, 24 126, 14 150 C52 159, 88 159, 126 150 C116 126, 94 102, 70 78 Z" fill="url(#pineMid)" />
+        <path d="M70 46 C50 68, 32 90, 24 112 C54 119, 86 119, 116 112 C108 90, 90 68, 70 46 Z" fill="url(#pineLight)" />
+        <path d="M70 14 C55 34, 42 54, 35 74 C58 80, 82 80, 105 74 C98 54, 85 34, 70 14 Z" fill="url(#pineMid)" />
+        <path d="M36 73 Q70 81 104 73" fill="none" stroke="#e9f4ff" stroke-width="2.4" stroke-linecap="round" opacity="0.55" />
+        <path d="M25 111 Q70 121 115 111" fill="none" stroke="#e9f4ff" stroke-width="2.6" stroke-linecap="round" opacity="0.5" />
+        <path d="M15 149 Q70 161 125 149" fill="none" stroke="#e9f4ff" stroke-width="2.8" stroke-linecap="round" opacity="0.45" />
+      </g>
+    </defs>
+  </svg>
+
+  <!-- Плитка пейзажу: повторюється й віддзеркалюється, щоб заповнити екран будь-якої ширини -->
+  <template id="landscape-tile">
+    <svg class="landscape-tile" viewBox="-30 0 510 220" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+
+    <!-- Дальній сніговий пагорб -->
+    <path d="M-60,122 C95,92 185,142 295,106 C360,86 410,104 520,118 L520,220 L-60,220 Z" fill="url(#snowBack)" />
+
+    <!-- Пишний ліс зліва -->
+    <use href="#lush-pine" transform="translate(-26, 22) scale(0.84)" />
+    <use href="#lush-pine" transform="translate(36, 48) scale(0.66)" />
+    <use href="#lush-pine" transform="translate(92, 68) scale(0.5)" opacity="0.88" />
+
+    <!-- Невелика ялинка вдалині по центру -->
+    <use href="#lush-pine" transform="translate(186, 76) scale(0.42)" opacity="0.78" />
+
+    <!-- Пишний ліс справа -->
+    <use href="#lush-pine" transform="translate(274, 64) scale(0.54)" opacity="0.9" />
+    <use href="#lush-pine" transform="translate(316, 40) scale(0.72)" />
+    <use href="#lush-pine" transform="translate(356, 18) scale(0.86)" />
+
+    <!-- Передній сніговий замет -->
+    <path d="M-60,148 C85,176 175,128 275,152 C345,168 400,142 520,136 L520,220 L-60,220 Z" fill="url(#snowFront)" />
+  </svg>
+  </template>
+
+  <div class="winter-landscape" id="winter-landscape" aria-hidden="true"></div>
+
+  <!-- Живе небо зі сніжинками, 10 золотими зірками та іскрами -->
+  <canvas id="sky-canvas"></canvas>
+
+  <!-- =========================================================
+       ЕКРАН 1: НЕБО З 10 ЗОЛОТИМИ ЗІРКАМИ
+  ========================================================= -->
+  <div id="sky-ui" class="relative z-10 pointer-events-none flex flex-col justify-between h-[100dvh] max-w-md md:max-w-2xl mx-auto px-4 pt-3.5 pb-4 text-center">
+    <header class="transition-opacity duration-500" id="sky-header">
+      <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] sm:text-[11px] tracking-widest uppercase border border-amber-200/25 bg-slate-900/45 backdrop-blur-md text-amber-200 mb-1.5">
+        <span>✦</span>
+        <span>Передсвяткова підказка</span>
+      </div>
+      <h1 class="text-[26px] sm:text-4xl lg:text-5xl font-semibold leading-[1.12] text-white drop-shadow px-2">
+        Злови свою зірку в грудневій метушні
+      </h1>
+      <p class="mt-2 text-[15px] sm:text-base lg:text-lg font-medium leading-snug text-white/95 drop-shadow-[0_2px_6px_rgba(6,12,26,0.9)] max-w-[345px] sm:max-w-md lg:max-w-xl mx-auto">
+        Зупиніться на мить. У небі мерехтять <span class="text-amber-200 font-semibold">10 золотих зірок</span> — зловіть <span class="text-amber-200 font-semibold">3 зірочки</span>, які найбільше притягують погляд.
+      </p>
+    </header>
+
+    <!-- Нижня підказка поверх снігу з лічильником зловлених зірок -->
+    <div id="tap-prompt" class="animate-pulse-hint mb-1 transition-opacity duration-300">
+      <span id="tap-prompt-text" class="inline-block px-4 py-2 rounded-full text-xs sm:text-sm lg:text-base font-medium bg-slate-900/75 text-amber-200 border border-amber-200/40 backdrop-blur-md shadow-lg">
+        ✨ Зловіть 3 золоті зірочки (0 / 3)
+      </span>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       ЕКРАН 2: КАРТКА-ПЕРЕДБАЧЕННЯ НА ЦЕЙ ТИЖДЕНЬ (з 3-х зірок)
+  ========================================================= -->
+  <main id="prediction-modal" class="hidden fixed inset-0 z-20 overflow-y-auto px-3 py-3 sm:py-5 flex items-start sm:items-center justify-center">
+    <div class="w-full max-w-[410px] md:max-w-[560px] mx-auto animate-reveal-card space-y-2.5 sm:space-y-3 my-auto">
+
+      <!-- Картка-метафора -->
+      <article class="glass-card rounded-[26px] p-4 sm:p-5 relative overflow-hidden text-center">
+        <div class="absolute -top-16 left-1/2 -translate-x-1/2 w-52 h-32 rounded-full bg-amber-300/20 blur-2xl pointer-events-none"></div>
+
+        <p class="text-[11px] sm:text-xs md:text-sm uppercase tracking-widest text-amber-200/90 font-medium">
+          Твої 3 зірки на цей тиждень
+        </p>
+
+        <h2 id="prediction-title" class="text-[23px] sm:text-3xl md:text-4xl font-semibold text-white mt-0.5 leading-tight">
+          Послання грудневого неба
+        </h2>
+
+        <!-- Список 3-х зловлених зірочок та їхніх підказок -->
+        <div id="three-stars-list" class="mt-2.5 space-y-2 text-left"></div>
+
+        <div class="mt-2.5 flex items-center justify-between text-[10.5px] sm:text-[11px] text-slate-300/75">
+          <span>Збережіть як підказку на тиждень</span>
+          <span>✦ Груднева тиша</span>
+        </div>
+      </article>
+
+      <!-- Перехід на сторінку з ресурсом -->
+      <div class="glass-card rounded-[26px] p-3.5 sm:p-5 text-center">
+        <button type="button" onclick="openResourcePage()"
+                class="btn-gold w-full py-3.5 md:py-4 px-5 rounded-2xl text-[15px] sm:text-base md:text-lg font-semibold flex items-center justify-center gap-2">
+          <span>🕯️ Де захований твій ресурс до свят →</span>
+        </button>
+        <div class="mt-3 text-[13px] md:text-[15px]">
+          <button type="button" onclick="resetStars()" class="text-slate-300/85 hover:text-amber-200 underline underline-offset-4 transition">
+            Зловити нові 3 зірочки
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- =========================================================
+       ЕКРАН 3: ДЕ ЗАХОВАНИЙ РЕСУРС ДО СВЯТ + ПІДПИСКА (на весь екран)
+  ========================================================= -->
+  <section id="resource-page" class="hidden fixed inset-0 z-30 overflow-y-auto bg-slate-950/70 backdrop-blur-sm">
+    <div class="w-full max-w-[680px] mx-auto min-h-full px-4 sm:px-6 py-4 sm:py-8 flex flex-col justify-center gap-4 sm:gap-5 animate-reveal-card">
+
+      <div class="glass-card rounded-[28px] p-5 sm:p-8 relative overflow-hidden">
+        <div class="absolute -top-16 left-1/2 -translate-x-1/2 w-64 h-36 rounded-full bg-amber-300/20 blur-2xl pointer-events-none"></div>
+        <div class="flex items-center justify-between gap-2 mb-4 relative">
+          <button type="button" onclick="backToPredictionFromResource()" class="text-sm sm:text-base text-amber-200 hover:text-amber-100 transition py-2 px-3.5 rounded-xl bg-white/[0.07]">
+            ← Назад до зірок
+          </button>
+          <span class="text-xs sm:text-sm uppercase tracking-widest text-amber-200/85">Твій ресурс</span>
+        </div>
+
+        <h2 class="text-[30px] sm:text-5xl font-semibold text-white text-center leading-tight">
+          Де захований твій ресурс до свят
+        </h2>
+
+        <div class="mt-5 text-left bg-white/[0.05] border border-amber-200/25 rounded-3xl p-4 sm:p-6">
+          <div class="flex items-center gap-2 text-sm sm:text-base uppercase tracking-wider font-semibold text-amber-200 mb-2">
+            <span class="text-xl">🕯️</span>
+            <span>Твій ресурс на ці дні:</span>
+          </div>
+          <p id="prediction-resource" class="text-[18px] sm:text-[22px] leading-relaxed text-slate-50"></p>
+        </div>
+      </div>
+
+      <!-- Заклик підписатися, поділитися з подругою та скопіювати -->
+      <div class="glass-card rounded-[28px] p-5 sm:p-8 text-center">
+        <h3 class="text-[23px] sm:text-4xl font-semibold text-white leading-snug">
+          Підпишись на мій Instagram @iryna.lavrentieva: тебе чекає ще кілька таких ігор-передбачень до Різдва, Нового року та січневих свят ✨
+        </h3>
+
+        <p class="mt-3 text-[17px] sm:text-xl leading-snug text-amber-100/95">
+          Якщо тобі сподобалося, перешли цю гру подрузі, щоб вона теж отримала своє передбачення 💛
+        </p>
+
+        <div class="mt-5 flex flex-col gap-3 justify-center">
+          <a href="https://www.instagram.com/iryna.lavrentieva?fqnt=MWVuYWZjODhoMnlreg=="
+             target="_blank"
+             rel="noopener noreferrer"
+             class="btn-gold w-full py-4 sm:py-5 px-6 rounded-2xl text-[18px] sm:text-2xl font-semibold flex items-center justify-center gap-2">
+            <span>✨ Підписатися в Instagram</span>
+          </a>
+
+          <button type="button" onclick="copyPrediction()" id="copy-btn"
+                  class="w-full py-4 sm:py-5 px-6 rounded-2xl text-[17px] sm:text-xl font-semibold flex items-center justify-center gap-2 border border-amber-200/40 bg-white/[0.07] text-amber-100 hover:bg-white/[0.14] transition">
+            <span>📋 Скопіювати підказку</span>
+          </button>
+        </div>
+
+        <div class="mt-4 text-[15px] sm:text-lg">
+          <button type="button" onclick="resetStars()" class="text-slate-200/90 hover:text-amber-200 underline underline-offset-4 transition py-2 px-2">
+            Зловити нові 3 зірочки
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <script>
+    /* =========================================================================
+       1. 10 ПЕРСОНАЛЬНИХ ПЕРЕДБАЧЕНЬ-ПІДКАЗОК НА ТИЖДЕНЬ
+    ========================================================================= */
+    const PREDICTIONS = [
+      {
+        title: 'Зірка дозволу на «достатньо»',
+        text: 'Цього тижня не потрібно встигати все, щоб заслужити свято. Зробіть лише головне й спокійно видихніть.',
+        resource: 'Прибрати зі списку 2 необов’язкові справи й звільнити 30 хвилин тиші для себе. Ця тиша — не розкіш, а місце, де нервова система нарешті переводить подих. Можна просто сісти біля вікна, без телефону й без «треба», і дозволити собі нічого не робити.'
+      },
+      {
+        title: 'Зірка теплого сповільнення',
+        text: 'Ваше тіло зараз просить не подвигів, а м’якості без поспіху. Коли сповільнюється подих, тривога відступає.',
+        resource: 'Повільний вечірній чай, плед і 10 хвилин без телефону перед сном. Тримати чашку обома долонями й відчувати, як тепло розходиться тілом. Саме в таких дрібних ритуалах ховається відчуття дому.'
+      },
+      {
+        title: 'Зірка маленького дива поруч',
+        text: 'Святковий настрій народжується з дрібниць уже сьогодні — у вогнику гірлянди, запаху мандаринів чи щирій усмішці.',
+        resource: 'Зупинитися на 15 секунд посеред дня й помітити одну красиву деталь навколо: світло на стіні, пару над чашкою, чийсь теплий погляд. Зробити повільний видих і дозволити цьому моменту затриматися. Так увага вчиться помічати добре, а не лише термінове.'
+      },
+      {
+        title: 'Зірка дбайливих меж',
+        text: 'Ви не зобов’язані рятувати настрій усіх навколо ціною власної втоми. Сказати «ні» зайвій метушні — це обрати спокій.',
+        resource: 'Коротка пауза перед тим, як погодитися на нове прохання інших. Достатньо сказати: «Я подумаю й відповім пізніше». Ця пауза повертає право вибору собі й береже сили на те, що справді важливо.'
+      },
+      {
+        title: 'Зірка вдячності собі',
+        text: 'Ви пройшли великий і непростий шлях цього року. Замість того, щоб підганяти себе, обійміть себе за витривалість.',
+        resource: 'Згадати 3 речі, з якими вдалося впоратися цього року, і похвалити себе вголос або на папері. Навіть маленькі перемоги — це реальна опора. Можна покласти руку на плече й сказати собі: «Я справді молодець».'
+      },
+      {
+        title: 'Зірка тихої ясності',
+        text: 'Коли навколо багато шуму й чужих очікувань, головна відповідь живе у вашій внутрішній тиші.',
+        resource: 'Коротка прогулянка на свіжому повітрі або кілька хвилин погляду на вечірнє небо. Дати очам відпочити на далекому горизонті, а плечам — опуститися. Холодне повітря й простір допомагають думкам стати ясними.'
+      },
+      {
+        title: 'Зірка ніжної турботи про тіло',
+        text: 'Ваша нервова система зараз чутлива до холоду й перевантаження. Якщо зігріти тіло, думки одразу стануть світлішими.',
+        resource: 'Лягти спати на 40 хвилин раніше та дозволити плечам нарешті опуститися. Перед сном можна прийняти теплий душ або зігріти стопи. Втома, яку тіло накопичило, найкраще відпускається саме уві сні.'
+      },
+      {
+        title: 'Зірка живого інтересу',
+        text: 'Нехай у ваших планах з’явиться хоча б одна справа, яку ви робите не з обов’язку, а тому, що її щиро хочеться вам.',
+        resource: 'Улюблена музика чи ароматна кава без жодної «користі» — лише для задоволення. Виділити на це хоча б 15 хвилин і не поєднувати з іншими справами. Радість, обрана без причини, найщедріше наповнює ресурсом.'
+      },
+      {
+        title: 'Зірка внутрішнього світла',
+        text: 'Навіть у найтемніші грудневі вечори всередині вас є тихий вогник. Ви стійкіші, ніж здається у хвилини втоми.',
+        resource: 'Покласти теплу долоню на груди й зробити три глибокі, спокійні видихи. Прислухатися до того, як під долонею б’ється серце. Цей простий жест нагадує тілу, що воно в безпеці, і повертає внутрішню опору.'
+      },
+      {
+        title: 'Зірка легкої дороги',
+        text: 'Не ускладнюйте те, що може бути простим. Потрібні слова й рішення цього тижня прийдуть без зайвих зусиль.',
+        resource: 'Відпустити контроль хоча б в одній ситуації й довіритися плину дня. Обрати одну справу й зробити її «достатньо добре», без ідеалу. Коли розтискається внутрішній кулак, з’являється місце для легкості та несподіваних подарунків.'
+      }
+    ];
+
+    /* =========================================================================
+       2. CANVAS: РІЗЬБЛЕНІ СНІЖИНКИ, 10 ЗІРОК МІЖ ТЕКСТОМ І ЯЛИНКАМИ ТА ІСКРИ
+    ========================================================================= */
+    const canvas = document.getElementById('sky-canvas');
+    const ctx = canvas.getContext('2d');
+
+    let width = 0;
+    let height = 0;
+    let stars = [];
+    let snowflakes = [];
+    let sparkles = [];
+    let caughtPredictions = [];
+    let isCardOpen = false;
+
+    /* Обчислюємо чисту зону неба (нижче верхнього напису і вище верхівок ялинок) */
+    function getSkyBounds() {
+      const headerEl = document.getElementById('sky-header');
+      const landscapeEl = document.querySelector('.winter-landscape');
+
+      const headerBottom = headerEl ? headerEl.getBoundingClientRect().bottom : height * 0.24;
+      const landscapeTop = landscapeEl ? landscapeEl.getBoundingClientRect().top : height * 0.78;
+
+      const minY = Math.max(headerBottom + 24, height * 0.25);
+      const maxY = Math.min(landscapeTop - 22, height * 0.74);
+
+      return {
+        minY,
+        maxY: Math.max(maxY, minY + 110)
+      };
+    }
+
+    /* Заповнюємо дно екрана плитками пейзажу (непарна кількість, по центру) */
+    function buildLandscape() {
+      const box = document.getElementById('winter-landscape');
+      const tpl = document.getElementById('landscape-tile');
+      if (!box || !tpl) return;
+      const h = box.getBoundingClientRect().height || 180;
+      const tileW = h * (510 / 220);
+      let n = Math.ceil(window.innerWidth / tileW) + 1;
+      if (n % 2 === 0) n += 1;
+      if (box.childElementCount === n && box.dataset.h === String(Math.round(h))) return;
+      box.dataset.h = String(Math.round(h));
+      box.innerHTML = '';
+      for (let i = 0; i < n; i++) {
+        box.appendChild(tpl.content.firstElementChild.cloneNode(true));
+      }
+    }
+
+    function resizeCanvas() {
+      buildLandscape();
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+      if (stars.length > 0) {
+        layoutStarsEvenly();
+      }
+    }
+
+    /* Рівномірне розташування 10 зірочок у сітці 3-4-3 між текстом і ялинками */
+    function layoutStarsEvenly() {
+      const bounds = getSkyBounds();
+      const rowCols = [3, 4, 3]; // 10 зірочок у 3 м'яких рядах
+      const padX = Math.max(38, width * 0.12);
+      const usableW = Math.min(Math.max(120, width - padX * 2), 900);
+      const startX = (width - usableW) / 2;
+      const usableH = bounds.maxY - bounds.minY;
+
+      let starIdx = 0;
+      rowCols.forEach((colsCount, rowIdx) => {
+        const rowY = bounds.minY + ((rowIdx + 0.5) / rowCols.length) * usableH;
+        for (let colIdx = 0; colIdx < colsCount; colIdx++) {
+          if (starIdx >= stars.length) return;
+          const colX = startX + ((colIdx + 0.5) / colsCount) * usableW;
+          const jitterX = (Math.random() - 0.5) * Math.min(26, usableW / (colsCount * 3));
+          const jitterY = (Math.random() - 0.5) * Math.min(18, usableH / 7);
+
+          stars[starIdx].anchorX = colX + jitterX;
+          stars[starIdx].anchorY = rowY + jitterY;
+          if (!stars[starIdx].falling && !stars[starIdx].caught) {
+            stars[starIdx].x = stars[starIdx].anchorX;
+            stars[starIdx].y = stars[starIdx].anchorY;
+          }
+          starIdx++;
+        }
+      });
+    }
+
+    /* Створення 10 зірочок із перемішаними передбаченнями */
+    function createStars() {
+      const shuffled = [...PREDICTIONS].sort(() => Math.random() - 0.5);
+      stars = shuffled.map((pred, i) => ({
+        index: i,
+        prediction: pred,
+        anchorX: 0,
+        anchorY: 0,
+        x: 0,
+        y: 0,
+        baseRadius: width < 480 ? 15 + (i % 3) * 2 : (width >= 1024 ? 22 + (i % 3) * 3 : 18 + (i % 3) * 2.5),
+        phase: i * 0.9,
+        floatSpeed: 0.018 + (i % 4) * 0.004,
+        floatAmpY: 5 + (i % 3) * 2,
+        floatAmpX: 4 + (i % 2) * 3,
+        falling: false,
+        caught: false,
+        fallVy: 0,
+        rotation: (i % 5) * 0.25,
+        rotSpeed: (i % 2 === 0 ? 1 : -1) * 0.008
+      }));
+
+      layoutStarsEvenly();
+    }
+
+    /* Створення різьблених 6-променевих сніжинок */
+    function createSnowflakes() {
+      const count = width < 640 ? 44 : 68;
+      snowflakes = Array.from({ length: count }, () => ({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        size: Math.random() * 6.5 + 3.2,
+        vy: Math.random() * 0.55 + 0.22,
+        swayAmp: Math.random() * 0.6 + 0.2,
+        swayPhase: Math.random() * Math.PI * 2,
+        swaySpeed: Math.random() * 0.018 + 0.007,
+        angle: Math.random() * Math.PI * 2,
+        spin: (Math.random() - 0.5) * 0.015,
+        opacity: Math.random() * 0.5 + 0.28
+      }));
+    }
+
+    function drawSnowflakeCrystal(x, y, size, angle, opacity) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(angle);
+      ctx.globalAlpha = opacity;
+      ctx.strokeStyle = '#eef6ff';
+      ctx.lineWidth = size > 6.5 ? 1.2 : 0.95;
+      ctx.lineCap = 'round';
+
+      for (let i = 0; i < 6; i++) {
+        ctx.rotate(Math.PI / 3);
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(0, -size);
+
+        if (size > 4.6) {
+          const b1 = size * 0.52;
+          const w1 = size * 0.28;
+          ctx.moveTo(0, -b1);
+          ctx.lineTo(-w1, -b1 - w1 * 0.8);
+          ctx.moveTo(0, -b1);
+          ctx.lineTo(w1, -b1 - w1 * 0.8);
+        }
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function spawnGoldenBurst(x, y, count = 42) {
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+        const speed = Math.random() * 4.2 + 1.2;
+        sparkles.push({
+          x,
+          y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 0.6,
+          size: Math.random() * 3.2 + 1.2,
+          alpha: 1,
+          decay: Math.random() * 0.018 + 0.012,
+          color: Math.random() > 0.35 ? '#ffe79e' : '#ffffff'
+        });
+      }
+    }
+
+    function spawnTrailSparkle(x, y) {
+      sparkles.push({
+        x: x + (Math.random() - 0.5) * 14,
+        y: y + (Math.random() - 0.5) * 14,
+        vx: (Math.random() - 0.5) * 0.8,
+        vy: -Math.random() * 0.8 - 0.2,
+        size: Math.random() * 2.5 + 1,
+        alpha: 0.95,
+        decay: 0.025,
+        color: '#ffe599'
+      });
+    }
+
+    function drawStarShape(cx, cy, outerR, rotation, glowIntensity) {
+      const innerR = outerR * 0.46;
+      const spikes = 5;
+
+      ctx.save();
+      ctx.translate(cx, cy);
+
+      // М'який золотий ореол
+      const haloR = outerR * (2.5 + glowIntensity * 0.6);
+      const grad = ctx.createRadialGradient(0, 0, outerR * 0.1, 0, 0, haloR);
+      grad.addColorStop(0, 'rgba(255, 244, 194, 0.95)');
+      grad.addColorStop(0.42, 'rgba(246, 211, 123, 0.38)');
+      grad.addColorStop(1, 'rgba(246, 211, 123, 0)');
+
+      ctx.beginPath();
+      ctx.arc(0, 0, haloR, 0, Math.PI * 2);
+      ctx.fillStyle = grad;
+      ctx.fill();
+
+      // П'ятикутна зірка
+      ctx.rotate(rotation);
+      ctx.beginPath();
+      for (let i = 0; i < spikes * 2; i++) {
+        const r = i % 2 === 0 ? outerR : innerR;
+        const a = (i * Math.PI) / spikes - Math.PI / 2;
+        const sx = Math.cos(a) * r;
+        const sy = Math.sin(a) * r;
+        if (i === 0) ctx.moveTo(sx, sy);
+        else ctx.lineTo(sx, sy);
+      }
+      ctx.closePath();
+
+      const starFill = ctx.createLinearGradient(-outerR, -outerR, outerR, outerR);
+      starFill.addColorStop(0, '#fffbe6');
+      starFill.addColorStop(0.5, '#f8d77e');
+      starFill.addColorStop(1, '#d9a13b');
+
+      ctx.fillStyle = starFill;
+      ctx.shadowColor = 'rgba(255, 232, 163, 0.9)';
+      ctx.shadowBlur = 14;
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    function animateSky() {
+      ctx.clearRect(0, 0, width, height);
+
+      // 1. Різьблені сніжинки
+      snowflakes.forEach(s => {
+        s.y += s.vy;
+        s.swayPhase += s.swaySpeed;
+        s.x += Math.sin(s.swayPhase) * s.swayAmp;
+        s.angle += s.spin;
+
+        if (s.y > height + 12) {
+          s.y = -12;
+          s.x = Math.random() * width;
+        }
+        if (s.x > width + 12) s.x = -12;
+        if (s.x < -12) s.x = width + 12;
+
+        drawSnowflakeCrystal(s.x, s.y, s.size, s.angle, s.opacity);
+      });
+
+      // 2. 10 золотих зірочок між текстом і ялинками
+      stars.forEach(star => {
+        if (star.caught) return;
+
+        star.phase += star.floatSpeed;
+        star.rotation += star.rotSpeed;
+
+        if (star.falling) {
+          star.fallVy += 0.34;
+          star.y += star.fallVy;
+          star.x += Math.sin(star.phase * 2) * 1.4;
+          spawnTrailSparkle(star.x, star.y);
+
+          if (star.y >= height * 0.72) {
+            star.caught = true;
+            star.falling = false;
+            spawnGoldenBurst(star.x, star.y, 48);
+
+            if (caughtPredictions.length >= 3 && !isCardOpen) {
+              setTimeout(() => {
+                openPredictionCard();
+              }, 360);
+            }
+          }
+        } else {
+          // М'яке мерехтіння й легке погойдування на своєму місці в небі
+          star.x = star.anchorX + Math.sin(star.phase * 0.85) * star.floatAmpX;
+          star.y = star.anchorY + Math.cos(star.phase) * star.floatAmpY;
+        }
+
+        const pulse = (Math.sin(star.phase * 1.8) + 1) * 0.5;
+        const currentR = star.baseRadius * (0.92 + pulse * 0.18);
+        drawStarShape(star.x, star.y, currentR, star.rotation, pulse);
+      });
+
+      // 3. Золоті іскри
+      for (let i = sparkles.length - 1; i >= 0; i--) {
+        const p = sparkles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.04;
+        p.alpha -= p.decay;
+
+        if (p.alpha <= 0) {
+          sparkles.splice(i, 1);
+          continue;
+        }
+
+        ctx.save();
+        ctx.globalAlpha = p.alpha;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fillStyle = p.color;
+        ctx.shadowColor = '#ffd97d';
+        ctx.shadowBlur = 8;
+        ctx.fill();
+        ctx.restore();
+      }
+
+      requestAnimationFrame(animateSky);
+    }
+
+    /* =========================================================================
+       3. ОБРОБКА ДОТИКУ ДО ЗІРКИ (ЛОВИМО 3 ЗІРОЧКИ)
+    ========================================================================= */
+    function handleSkyTap(clientX, clientY) {
+      if (isCardOpen || caughtPredictions.length >= 3) return;
+
+      let closestStar = null;
+      let minDist = Infinity;
+      const hitRadius = width < 480 ? 52 : (width >= 1024 ? 72 : 60);
+
+      stars.forEach(star => {
+        if (star.caught || star.falling) return;
+        const dx = clientX - star.x;
+        const dy = clientY - star.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist <= hitRadius && dist < minDist) {
+          minDist = dist;
+          closestStar = star;
+        }
+      });
+
+      if (closestStar) {
+        closestStar.falling = true;
+        closestStar.fallVy = 2.6;
+        caughtPredictions.push(closestStar.prediction);
+        spawnGoldenBurst(closestStar.x, closestStar.y, 26);
+
+        const count = caughtPredictions.length;
+        const promptText = document.getElementById('tap-prompt-text');
+        if (count < 3) {
+          promptText.textContent = `✨ Зловлено ${count} із 3 — торкніться ще ${3 - count}`;
+        } else {
+          promptText.textContent = '✨ Усі 3 зірочки ваші! Відкриваємо послання...';
+        }
+      } else {
+        spawnGoldenBurst(clientX, clientY, 8);
+      }
+    }
+
+    canvas.addEventListener('pointerdown', (e) => {
+      handleSkyTap(e.clientX, e.clientY);
+    });
+
+    /* =========================================================================
+       4. ВІДКРИТТЯ КАРТКИ-ПЕРЕДБАЧЕННЯ (3 ЗІРКИ), КОПІЮВАННЯ ТА ПЕРЕЗАПУСК
+    ========================================================================= */
+    function openPredictionCard() {
+      isCardOpen = true;
+      document.getElementById('sky-ui').classList.add('opacity-15');
+
+      const listContainer = document.getElementById('three-stars-list');
+      listContainer.innerHTML = caughtPredictions.map((item, idx) => `
+        <div class="rounded-2xl p-2.5 sm:p-3 border border-amber-200/20 bg-white/[0.04]">
+          <div class="flex items-center gap-1.5 text-amber-200 font-semibold text-[13.5px] sm:text-base">
+            <span>✦</span>
+            <span>${idx + 1}. ${item.title}</span>
+          </div>
+          <p class="mt-0.5 text-[13px] sm:text-sm leading-snug text-slate-100">
+            ${item.text}
+          </p>
+        </div>
+      `).join('');
+
+      document.getElementById('prediction-resource').textContent = caughtPredictions[0].resource;
+
+      const modal = document.getElementById('prediction-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function copyPrediction() {
+      if (caughtPredictions.length === 0) return;
+
+      const starsLines = caughtPredictions
+        .map((item, idx) => `${idx + 1}. ✦ ${item.title}: ${item.text}`)
+        .join('\n\n');
+      const resource = caughtPredictions[0].resource;
+
+      const fullText = `✨ Мої 3 зірки на цей тиждень:\n\n${starsLines}\n\n🕯️ Де захований ресурс до свят: ${resource}\n\nБільше ігор-передбачень до Різдва, Нового року та січневих свят — в Instagram @iryna.lavrentieva`;
+
+      const showCopied = () => {
+        const btn = document.getElementById('copy-btn');
+        const originalHTML = btn.innerHTML;
+        btn.innerHTML = '<span>✓ Підказку скопійовано</span>';
+        setTimeout(() => { btn.innerHTML = originalHTML; }, 2400);
+      };
+
+      const fallbackCopy = () => {
+        const tempInput = document.createElement('textarea');
+        tempInput.value = fullText;
+        tempInput.setAttribute('readonly', '');
+        tempInput.style.position = 'fixed';
+        tempInput.style.top = '0';
+        tempInput.style.left = '0';
+        tempInput.style.opacity = '0';
+        tempInput.style.fontSize = '16px';
+        document.body.appendChild(tempInput);
+        tempInput.focus();
+        tempInput.select();
+        tempInput.setSelectionRange(0, fullText.length);
+        try {
+          if (document.execCommand('copy')) showCopied();
+        } catch (err) {
+          console.error('Помилка копіювання', err);
+        }
+        document.body.removeChild(tempInput);
+      };
+
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(fullText).then(showCopied).catch(fallbackCopy);
+      } else {
+        fallbackCopy();
+      }
+    }
+
+    function resetStars() {
+      isCardOpen = false;
+      caughtPredictions = [];
+
+      const resourcePage = document.getElementById('resource-page');
+      resourcePage.classList.add('hidden');
+      resourcePage.classList.remove('flex');
+
+      const modal = document.getElementById('prediction-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+
+      document.getElementById('sky-ui').classList.remove('opacity-15');
+      document.getElementById('tap-prompt-text').textContent = '✨ Зловіть 3 золоті зірочки (0 / 3)';
+
+      createStars();
+    }
+
+    function openResourcePage() {
+      const modal = document.getElementById('prediction-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+
+      const resourcePage = document.getElementById('resource-page');
+      resourcePage.classList.remove('hidden');
+      resourcePage.classList.add('flex');
+    }
+
+    function backToPredictionFromResource() {
+      const resourcePage = document.getElementById('resource-page');
+      resourcePage.classList.add('hidden');
+      resourcePage.classList.remove('flex');
+
+      const modal = document.getElementById('prediction-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    /* Старт після завантаження сторінки */
+    window.addEventListener('resize', resizeCanvas);
+    window.addEventListener('DOMContentLoaded', () => {
+      resizeCanvas();
+      createSnowflakes();
+      createStars();
+      animateSky();
+    });
+  </script>
+</body>
+</html>
