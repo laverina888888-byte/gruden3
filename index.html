@@ -132,6 +132,50 @@
       transform: scale(0.98);
     }
 
+    /* Однаковий розмір для всіх великих кнопок */
+    .btn-big {
+      width: 100%;
+      min-height: 64px;
+      padding: 14px 20px;
+      border-radius: 18px;
+      font-size: 18px;
+      font-weight: 700;
+      line-height: 1.2;
+      text-align: center;
+    }
+    @media (min-width: 640px) {
+      .btn-big { min-height: 72px; font-size: 21px; }
+    }
+
+    .btn-mid {
+      width: 100%;
+      min-height: 52px;
+      padding: 12px 18px;
+      border-radius: 16px;
+      font-size: 16.5px;
+      font-weight: 700;
+      line-height: 1.2;
+      text-align: center;
+    }
+    @media (min-width: 640px) {
+      .btn-mid { min-height: 62px; font-size: 19px; }
+    }
+
+    /* Яскрава кнопка, що привертає увагу */
+    .btn-bright {
+      background: linear-gradient(135deg, #fff08a 0%, #ffc233 45%, #ff8a3d 100%);
+      color: #2b1400;
+      box-shadow: 0 0 0 2px rgba(255, 240, 160, 0.55), 0 10px 30px -4px rgba(255, 170, 60, 0.75);
+      transition: transform 0.25s ease, filter 0.25s ease;
+      animation: brightGlow 2.2s ease-in-out infinite;
+    }
+    .btn-bright:hover { transform: translateY(-2px); filter: brightness(1.06); }
+    .btn-bright:active { transform: scale(0.98); }
+    @keyframes brightGlow {
+      0%, 100% { box-shadow: 0 0 0 2px rgba(255, 240, 160, 0.55), 0 10px 30px -4px rgba(255, 170, 60, 0.65); }
+      50% { box-shadow: 0 0 0 5px rgba(255, 240, 160, 0.35), 0 12px 38px 2px rgba(255, 170, 60, 0.95); }
+    }
+
     @keyframes pulseHint {
       0%, 100% { opacity: 0.78; transform: translateY(0); }
       50% { opacity: 1; transform: translateY(-3px); }
@@ -157,8 +201,8 @@
   <div class="watercolor-wash"></div>
 
   <!-- Акварельний півмісяць на небі -->
-  <div class="fixed top-3 right-3 sm:top-8 sm:right-12 pointer-events-none z-[1] opacity-90" aria-hidden="true">
-    <svg class="w-12 h-12 sm:w-20 sm:h-20 overflow-visible" viewBox="0 0 120 120">
+  <div class="fixed top-1 right-1 sm:top-6 sm:right-10 pointer-events-none z-[1] opacity-85" aria-hidden="true">
+    <svg class="w-[84px] h-[84px] sm:w-36 sm:h-36 lg:w-44 lg:h-44 overflow-visible" viewBox="0 0 120 120">
       <defs>
         <radialGradient id="moonGlow" cx="50%" cy="50%" r="50%">
           <stop offset="0%" stop-color="#fff4c4" stop-opacity="0.48" />
@@ -249,21 +293,21 @@
   ========================================================= -->
   <div id="sky-ui" class="relative z-10 pointer-events-none flex flex-col justify-between h-[100dvh] max-w-md md:max-w-2xl mx-auto px-4 pt-3.5 pb-4 text-center">
     <header class="transition-opacity duration-500" id="sky-header">
-      <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] sm:text-[11px] tracking-widest uppercase border border-amber-200/25 bg-slate-900/45 backdrop-blur-md text-amber-200 mb-1.5">
+      <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[12.5px] sm:text-sm lg:text-base font-semibold tracking-widest uppercase border border-amber-200/35 bg-slate-900/55 backdrop-blur-md text-amber-200 mb-2">
         <span>✦</span>
         <span>Передсвяткова підказка</span>
       </div>
       <h1 class="text-[26px] sm:text-4xl lg:text-5xl font-semibold leading-[1.12] text-white drop-shadow px-2">
         Злови свою зірку в грудневій метушні
       </h1>
-      <p class="mt-2 text-[15px] sm:text-base lg:text-lg font-medium leading-snug text-white/95 drop-shadow-[0_2px_6px_rgba(6,12,26,0.9)] max-w-[345px] sm:max-w-md lg:max-w-xl mx-auto">
+      <p class="mt-2.5 text-[17px] sm:text-xl lg:text-2xl font-semibold leading-snug text-white drop-shadow-[0_2px_6px_rgba(6,12,26,0.9)] max-w-[360px] sm:max-w-lg lg:max-w-2xl mx-auto">
         Зупиніться на мить. У небі мерехтять <span class="text-amber-200 font-semibold">10 золотих зірок</span> — зловіть <span class="text-amber-200 font-semibold">3 зірочки</span>, які найбільше притягують погляд.
       </p>
     </header>
 
     <!-- Нижня підказка поверх снігу з лічильником зловлених зірок -->
     <div id="tap-prompt" class="animate-pulse-hint mb-1 transition-opacity duration-300">
-      <span id="tap-prompt-text" class="inline-block px-4 py-2 rounded-full text-xs sm:text-sm lg:text-base font-medium bg-slate-900/75 text-amber-200 border border-amber-200/40 backdrop-blur-md shadow-lg">
+      <span id="tap-prompt-text" class="inline-block px-4 py-2 rounded-full text-sm sm:text-base lg:text-lg font-semibold bg-slate-900/75 text-amber-200 border border-amber-200/40 backdrop-blur-md shadow-lg">
         ✨ Зловіть 3 золоті зірочки (0 / 3)
       </span>
     </div>
@@ -273,10 +317,10 @@
        ЕКРАН 2: КАРТКА-ПЕРЕДБАЧЕННЯ НА ЦЕЙ ТИЖДЕНЬ (з 3-х зірок)
   ========================================================= -->
   <main id="prediction-modal" class="hidden fixed inset-0 z-20 overflow-y-auto px-3 py-3 sm:py-5 flex items-start sm:items-center justify-center">
-    <div class="w-full max-w-[410px] md:max-w-[560px] mx-auto animate-reveal-card space-y-2.5 sm:space-y-3 my-auto">
+    <div class="w-full max-w-[430px] md:max-w-[620px] mx-auto animate-reveal-card space-y-3 sm:space-y-3 my-auto">
 
       <!-- Картка-метафора -->
-      <article class="glass-card rounded-[26px] p-4 sm:p-5 relative overflow-hidden text-center">
+      <article class="glass-card rounded-[26px] p-4 sm:p-6 md:p-7 relative overflow-hidden text-center">
         <div class="absolute -top-16 left-1/2 -translate-x-1/2 w-52 h-32 rounded-full bg-amber-300/20 blur-2xl pointer-events-none"></div>
 
         <p class="text-[11px] sm:text-xs md:text-sm uppercase tracking-widest text-amber-200/90 font-medium">
@@ -288,10 +332,10 @@
         </h2>
 
         <!-- Список 3-х зловлених зірочок та їхніх підказок -->
-        <div id="three-stars-list" class="mt-2.5 space-y-2 text-left"></div>
+        <div id="three-stars-list" class="mt-3 space-y-3 text-left"></div>
 
         <div class="mt-2.5 flex items-center justify-between text-[10.5px] sm:text-[11px] text-slate-300/75">
-          <span>Збережіть як підказку на тиждень</span>
+          <span>Збережи як підказку на тиждень</span>
           <span>✦ Груднева тиша</span>
         </div>
       </article>
@@ -299,14 +343,10 @@
       <!-- Перехід на сторінку з ресурсом -->
       <div class="glass-card rounded-[26px] p-3.5 sm:p-5 text-center">
         <button type="button" onclick="openResourcePage()"
-                class="btn-gold w-full py-3.5 md:py-4 px-5 rounded-2xl text-[15px] sm:text-base md:text-lg font-semibold flex items-center justify-center gap-2">
+                class="btn-bright btn-big flex items-center justify-center gap-2">
           <span>🕯️ Де захований твій ресурс до свят →</span>
         </button>
-        <div class="mt-3 text-[13px] md:text-[15px]">
-          <button type="button" onclick="resetStars()" class="text-slate-300/85 hover:text-amber-200 underline underline-offset-4 transition">
-            Зловити нові 3 зірочки
-          </button>
-        </div>
+        <button type="button" onclick="resetStars()" class="mt-3 text-[15px] sm:text-xl text-amber-200 hover:text-amber-100 font-semibold underline underline-offset-4 transition py-2 px-3">🌙 Нові 3 зірочки для тебе — завтра ✨</button>
       </div>
 
     </div>
@@ -316,59 +356,48 @@
        ЕКРАН 3: ДЕ ЗАХОВАНИЙ РЕСУРС ДО СВЯТ + ПІДПИСКА (на весь екран)
   ========================================================= -->
   <section id="resource-page" class="hidden fixed inset-0 z-30 overflow-y-auto bg-slate-950/70 backdrop-blur-sm">
-    <div class="w-full max-w-[680px] mx-auto min-h-full px-4 sm:px-6 py-4 sm:py-8 flex flex-col justify-center gap-4 sm:gap-5 animate-reveal-card">
+    <div class="w-full max-w-[680px] mx-auto my-auto px-4 sm:px-6 py-4 sm:py-8 flex flex-col gap-3 sm:gap-5 animate-reveal-card">
 
-      <div class="glass-card rounded-[28px] p-5 sm:p-8 relative overflow-hidden">
+      <div class="glass-card rounded-[28px] p-4 sm:p-8 relative overflow-hidden">
         <div class="absolute -top-16 left-1/2 -translate-x-1/2 w-64 h-36 rounded-full bg-amber-300/20 blur-2xl pointer-events-none"></div>
         <div class="flex items-center justify-between gap-2 mb-4 relative">
           <button type="button" onclick="backToPredictionFromResource()" class="text-sm sm:text-base text-amber-200 hover:text-amber-100 transition py-2 px-3.5 rounded-xl bg-white/[0.07]">
             ← Назад до зірок
           </button>
-          <span class="text-xs sm:text-sm uppercase tracking-widest text-amber-200/85">Твій ресурс</span>
+          <span class="text-xs sm:text-sm uppercase tracking-widest text-amber-200/85">Підказка на тиждень</span>
         </div>
 
-        <h2 class="text-[30px] sm:text-5xl font-semibold text-white text-center leading-tight">
+        <h2 class="text-[26px] sm:text-5xl font-semibold text-white text-center leading-tight">
           Де захований твій ресурс до свят
         </h2>
 
-        <div class="mt-5 text-left bg-white/[0.05] border border-amber-200/25 rounded-3xl p-4 sm:p-6">
+        <div class="mt-4 text-left bg-white/[0.05] border border-amber-200/25 rounded-3xl p-4 sm:p-6">
           <div class="flex items-center gap-2 text-sm sm:text-base uppercase tracking-wider font-semibold text-amber-200 mb-2">
             <span class="text-xl">🕯️</span>
-            <span>Твій ресурс на ці дні:</span>
+            <span>Твій ресурс до свят:</span>
           </div>
-          <p id="prediction-resource" class="text-[18px] sm:text-[22px] leading-relaxed text-slate-50"></p>
+          <p id="prediction-resource" class="text-[17px] sm:text-[22px] font-semibold leading-snug text-white"></p>
         </div>
       </div>
 
-      <!-- Заклик підписатися, поділитися з подругою та скопіювати -->
-      <div class="glass-card rounded-[28px] p-5 sm:p-8 text-center">
-        <h3 class="text-[23px] sm:text-4xl font-semibold text-white leading-snug">
-          Підпишись на мій Instagram @iryna.lavrentieva: тебе чекає ще кілька таких ігор-передбачень до Різдва, Нового року та січневих свят ✨
+      <!-- Заклик підписатися -->
+      <div class="glass-card rounded-[28px] p-4 sm:p-7 text-center">
+        <h3 class="text-[20px] sm:text-[28px] font-bold leading-snug text-white">
+          Підпишись на мій Instagram — тебе чекає ще кілька таких ігор-передбачень до Різдва, Нового року та січневих свят ✨
         </h3>
 
-        <p class="mt-3 text-[17px] sm:text-xl leading-snug text-amber-100/95">
+        <p class="mt-2 text-[14.5px] sm:text-lg font-medium leading-snug text-amber-100/95">
           Якщо тобі сподобалося, перешли цю гру подрузі, щоб вона теж отримала своє передбачення 💛
         </p>
 
-        <div class="mt-5 flex flex-col gap-3 justify-center">
-          <a href="https://www.instagram.com/iryna.lavrentieva?fqnt=MWVuYWZjODhoMnlreg=="
-             target="_blank"
-             rel="noopener noreferrer"
-             class="btn-gold w-full py-4 sm:py-5 px-6 rounded-2xl text-[18px] sm:text-2xl font-semibold flex items-center justify-center gap-2">
-            <span>✨ Підписатися в Instagram</span>
-          </a>
+        <a href="https://www.instagram.com/iryna.lavrentieva?fqnt=MWVuYWZjODhoMnlreg=="
+           target="_blank"
+           rel="noopener noreferrer"
+           class="btn-gold btn-mid mt-3 flex items-center justify-center gap-2">
+          <span>✨ Підписатися в Instagram</span>
+        </a>
 
-          <button type="button" onclick="copyPrediction()" id="copy-btn"
-                  class="w-full py-4 sm:py-5 px-6 rounded-2xl text-[17px] sm:text-xl font-semibold flex items-center justify-center gap-2 border border-amber-200/40 bg-white/[0.07] text-amber-100 hover:bg-white/[0.14] transition">
-            <span>📋 Скопіювати підказку</span>
-          </button>
-        </div>
-
-        <div class="mt-4 text-[15px] sm:text-lg">
-          <button type="button" onclick="resetStars()" class="text-slate-200/90 hover:text-amber-200 underline underline-offset-4 transition py-2 px-2">
-            Зловити нові 3 зірочки
-          </button>
-        </div>
+        <button type="button" onclick="resetStars()" class="mt-3 text-[15px] sm:text-xl text-amber-200 hover:text-amber-100 font-semibold underline underline-offset-4 transition py-2 px-3">🌙 Нові 3 зірочки для тебе — завтра ✨</button>
       </div>
 
     </div>
@@ -381,51 +410,61 @@
     const PREDICTIONS = [
       {
         title: 'Зірка дозволу на «достатньо»',
+        short: 'Не потрібно встигати все, щоб заслужити свято: достатньо головного.',
         text: 'Цього тижня не потрібно встигати все, щоб заслужити свято. Зробіть лише головне й спокійно видихніть.',
         resource: 'Прибрати зі списку 2 необов’язкові справи й звільнити 30 хвилин тиші для себе. Ця тиша — не розкіш, а місце, де нервова система нарешті переводить подих. Можна просто сісти біля вікна, без телефону й без «треба», і дозволити собі нічого не робити.'
       },
       {
         title: 'Зірка теплого сповільнення',
+        short: 'Тілу зараз потрібна м’якість без поспіху.',
         text: 'Ваше тіло зараз просить не подвигів, а м’якості без поспіху. Коли сповільнюється подих, тривога відступає.',
         resource: 'Повільний вечірній чай, плед і 10 хвилин без телефону перед сном. Тримати чашку обома долонями й відчувати, як тепло розходиться тілом. Саме в таких дрібних ритуалах ховається відчуття дому.'
       },
       {
         title: 'Зірка маленького дива поруч',
+        short: 'Свято вже поруч — у вогнику гірлянди та запаху мандаринів.',
         text: 'Святковий настрій народжується з дрібниць уже сьогодні — у вогнику гірлянди, запаху мандаринів чи щирій усмішці.',
         resource: 'Зупинитися на 15 секунд посеред дня й помітити одну красиву деталь навколо: світло на стіні, пару над чашкою, чийсь теплий погляд. Зробити повільний видих і дозволити цьому моменту затриматися. Так увага вчиться помічати добре, а не лише термінове.'
       },
       {
         title: 'Зірка дбайливих меж',
+        short: 'Не обов’язково рятувати настрій усіх ціною власної втоми.',
         text: 'Ви не зобов’язані рятувати настрій усіх навколо ціною власної втоми. Сказати «ні» зайвій метушні — це обрати спокій.',
         resource: 'Коротка пауза перед тим, як погодитися на нове прохання інших. Достатньо сказати: «Я подумаю й відповім пізніше». Ця пауза повертає право вибору собі й береже сили на те, що справді важливо.'
       },
       {
         title: 'Зірка вдячності собі',
+        short: 'Цей рік був непростим, і ти заслуговуєш на теплі слова до себе.',
         text: 'Ви пройшли великий і непростий шлях цього року. Замість того, щоб підганяти себе, обійміть себе за витривалість.',
         resource: 'Згадати 3 речі, з якими вдалося впоратися цього року, і похвалити себе вголос або на папері. Навіть маленькі перемоги — це реальна опора. Можна покласти руку на плече й сказати собі: «Я справді молодець».'
       },
       {
         title: 'Зірка тихої ясності',
+        short: 'Потрібна відповідь живе у твоїй внутрішній тиші.',
         text: 'Коли навколо багато шуму й чужих очікувань, головна відповідь живе у вашій внутрішній тиші.',
         resource: 'Коротка прогулянка на свіжому повітрі або кілька хвилин погляду на вечірнє небо. Дати очам відпочити на далекому горизонті, а плечам — опуститися. Холодне повітря й простір допомагають думкам стати ясними.'
       },
       {
         title: 'Зірка ніжної турботи про тіло',
+        short: 'Зігрій тіло — і думки одразу стануть світлішими.',
         text: 'Ваша нервова система зараз чутлива до холоду й перевантаження. Якщо зігріти тіло, думки одразу стануть світлішими.',
         resource: 'Лягти спати на 40 хвилин раніше та дозволити плечам нарешті опуститися. Перед сном можна прийняти теплий душ або зігріти стопи. Втома, яку тіло накопичило, найкраще відпускається саме уві сні.'
       },
       {
         title: 'Зірка живого інтересу',
+        short: 'Додай у плани одну справу, яку хочеться, а не треба.',
         text: 'Нехай у ваших планах з’явиться хоча б одна справа, яку ви робите не з обов’язку, а тому, що її щиро хочеться вам.',
         resource: 'Улюблена музика чи ароматна кава без жодної «користі» — лише для задоволення. Виділити на це хоча б 15 хвилин і не поєднувати з іншими справами. Радість, обрана без причини, найщедріше наповнює ресурсом.'
       },
       {
         title: 'Зірка внутрішнього світла',
+        short: 'У тобі живе тихий вогник, навіть коли сил мало.',
         text: 'Навіть у найтемніші грудневі вечори всередині вас є тихий вогник. Ви стійкіші, ніж здається у хвилини втоми.',
         resource: 'Покласти теплу долоню на груди й зробити три глибокі, спокійні видихи. Прислухатися до того, як під долонею б’ється серце. Цей простий жест нагадує тілу, що воно в безпеці, і повертає внутрішню опору.'
       },
       {
         title: 'Зірка легкої дороги',
+        short: 'Потрібні слова й рішення прийдуть без зайвих зусиль.',
         text: 'Не ускладнюйте те, що може бути простим. Потрібні слова й рішення цього тижня прийдуть без зайвих зусиль.',
         resource: 'Відпустити контроль хоча б в одній ситуації й довіритися плину дня. Обрати одну справу й зробити її «достатньо добре», без ідеалу. Коли розтискається внутрішній кулак, з’являється місце для легкості та несподіваних подарунків.'
       }
@@ -790,24 +829,41 @@
     /* =========================================================================
        4. ВІДКРИТТЯ КАРТКИ-ПЕРЕДБАЧЕННЯ (3 ЗІРКИ), КОПІЮВАННЯ ТА ПЕРЕЗАПУСК
     ========================================================================= */
+    /* Загальні побажання-ресурс до свят (3 речення) */
+    const HOLIDAY_WISHES = [
+      "Купи собі щось смачненьке й з’їж це повільно, без поспіху та без почуття провини. Ти заслуговуєш на маленькі радощі не лише на свята, а й просто так.",
+      "Відмовся від того, чого не хочеш, і не пояснюй це довго. Святкові дні належать тобі, а не чужим очікуванням, і твій спокій — найтепліший подарунок.",
+      "Подаруй собі до свят маленький подарунок, який давно відкладаєш на потім. Радість, подарована собі, гріє довше за будь-яку гірлянду.",
+      "Влаштуй собі вечір без списків: ковдра, улюблений фільм і жодних «треба». Свято починається там, де закінчується поспіх.",
+      "Зателефонуй людині, поруч із якою тобі тепло й спокійно. Одна щира розмова наповнює більше, ніж десять святкових справ.",
+      "Залиш у святкових планах порожню годину тільки для себе. У цій тиші ховається твоє найтепліше світло.",
+      "Відпусти ідеальний стіл і ідеальний настрій — свято живе в щирості, а не в досконалості. Тобі дозволено бути живою людиною з усіма своїми почуттями.",
+      "Запали свічку чи гірлянду й просто подивись на вогник кілька хвилин. Нехай це тепло м’яко повернеться всередину тебе.",
+      "Згадай улюблене святкове задоволення з дитинства — мандарини, мультики, запах ялинки — і поверни його собі цього року. Те, що колись дарувало радість, досі живе в тобі.",
+      "Обійми себе так, як обійняв би найближчий друг: тепло, без докорів і без оцінок. Ти робиш у цей час більше, ніж здається, і твоя втома теж заслуговує на ніжність."
+    ];
+    let holidayWish = '';
+
     function openPredictionCard() {
       isCardOpen = true;
       document.getElementById('sky-ui').classList.add('opacity-15');
 
       const listContainer = document.getElementById('three-stars-list');
       listContainer.innerHTML = caughtPredictions.map((item, idx) => `
-        <div class="rounded-2xl p-2.5 sm:p-3 border border-amber-200/20 bg-white/[0.04]">
-          <div class="flex items-center gap-1.5 text-amber-200 font-semibold text-[13.5px] sm:text-base">
+        <div class="rounded-2xl p-3 sm:p-4 border border-amber-200/25 bg-white/[0.06]">
+          <div class="flex items-center gap-1.5 text-amber-200 font-extrabold text-[16px] sm:text-lg md:text-xl">
             <span>✦</span>
             <span>${idx + 1}. ${item.title}</span>
           </div>
-          <p class="mt-0.5 text-[13px] sm:text-sm leading-snug text-slate-100">
+          <p class="mt-1 text-[15.5px] sm:text-[17px] md:text-lg leading-snug font-semibold text-white">
             ${item.text}
           </p>
         </div>
       `).join('');
 
-      document.getElementById('prediction-resource').textContent = caughtPredictions[0].resource;
+      holidayWish = HOLIDAY_WISHES[Math.floor(Math.random() * HOLIDAY_WISHES.length)];
+      document.getElementById('prediction-resource').textContent = holidayWish;
+
 
       const modal = document.getElementById('prediction-modal');
       modal.classList.remove('hidden');
@@ -820,15 +876,26 @@
       const starsLines = caughtPredictions
         .map((item, idx) => `${idx + 1}. ✦ ${item.title}: ${item.text}`)
         .join('\n\n');
-      const resource = caughtPredictions[0].resource;
+      const resource = holidayWish;
 
-      const fullText = `✨ Мої 3 зірки на цей тиждень:\n\n${starsLines}\n\n🕯️ Де захований ресурс до свят: ${resource}\n\nБільше ігор-передбачень до Різдва, Нового року та січневих свят — в Instagram @iryna.lavrentieva`;
+      const fullText = `✨ Мої 3 зірки на цей тиждень:\n\n${starsLines}\n\n🕯️ Де захований мій ресурс до свят: ${resource}\n\nБільше ігор-передбачень до Різдва, Нового року та січневих свят — в Instagram @iryna.lavrentieva`;
 
       const showCopied = () => {
         const btn = document.getElementById('copy-btn');
         const originalHTML = btn.innerHTML;
         btn.innerHTML = '<span>✓ Підказку скопійовано</span>';
         setTimeout(() => { btn.innerHTML = originalHTML; }, 2400);
+      };
+
+      const showManual = () => {
+        const box = document.getElementById('copy-fallback-box');
+        const ta = document.getElementById('copy-fallback');
+        ta.value = fullText;
+        box.classList.remove('hidden');
+        ta.focus();
+        ta.select();
+        ta.setSelectionRange(0, fullText.length);
+        box.scrollIntoView({ block: 'center', behavior: 'smooth' });
       };
 
       const fallbackCopy = () => {
@@ -844,12 +911,10 @@
         tempInput.focus();
         tempInput.select();
         tempInput.setSelectionRange(0, fullText.length);
-        try {
-          if (document.execCommand('copy')) showCopied();
-        } catch (err) {
-          console.error('Помилка копіювання', err);
-        }
+        let ok = false;
+        try { ok = document.execCommand('copy'); } catch (err) { ok = false; }
         document.body.removeChild(tempInput);
+        if (ok) showCopied(); else showManual();
       };
 
       if (navigator.clipboard && window.isSecureContext) {
